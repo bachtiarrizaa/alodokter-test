@@ -1,4 +1,6 @@
 class Doctor < ApplicationRecord
+  has_many :consultations
+
   validates :name, :specialty, presence: true
 
   # A blank specialty means "no filter", so every doctor is returned.

@@ -21,7 +21,10 @@ module Alodokter
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    config.time_zone = "Jakarta"
+
+    # Do not wrap invalid fields in a div, which breaks the flex layout of the chat form.
+    config.action_view.field_error_proc = ->(html_tag, _instance) { html_tag }
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

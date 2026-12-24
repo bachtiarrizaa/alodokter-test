@@ -10,4 +10,12 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   root "doctors#index"
+
+  resources :doctors, only: [] do
+    resources :consultations, only: :create
+  end
+
+  resources :consultations, only: :show do
+    resources :messages, only: :create
+  end
 end

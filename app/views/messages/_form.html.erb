@@ -1,0 +1,12 @@
+<%= form_with model: message, url: consultation_messages_path(consultation) do |form| %>
+  <div class="flex gap-2">
+    <%= form.label :body, "Message", class: "sr-only" %>
+    <%= form.text_field :body, placeholder: "Type your message...", autocomplete: "off", autofocus: true,
+          "aria-describedby": ("message-error" if message.errors.any?),
+          class: "min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-2 focus:outline-blue-600" %>
+    <%= form.submit "Send", class: "cursor-pointer rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" %>
+  </div>
+  <% if message.errors.any? %>
+    <p id="message-error" role="alert" class="mt-2 text-sm text-red-700">Message can't be blank</p>
+  <% end %>
+<% end %>
