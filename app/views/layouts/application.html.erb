@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Alodokter" %></title>
+    <title><%= content_for(:title) || "Mini Doctor Chat" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Alodokter">
@@ -23,7 +23,14 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-dvh bg-gray-50 text-gray-900">
+    <header class="border-b border-gray-200 bg-white">
+      <div class="mx-auto max-w-3xl px-4 py-3">
+        <%= link_to "Mini Doctor Chat", root_path, class: "font-semibold text-blue-700" %>
+      </div>
+    </header>
+    <main class="mx-auto max-w-3xl px-4 py-6">
+      <%= yield %>
+    </main>
   </body>
 </html>
