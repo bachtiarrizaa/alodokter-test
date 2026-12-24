@@ -8,7 +8,9 @@ module Consultations
       consultation.with_lock do
         message = Message.new(consultation_id: consultation.id, sender: :user, body: body)
 
-        if message.save
+        if consultation.ended?
+          message.errors.add(:base, "This consultation has ended.")
+        elsif message.save
           consultation.messages.create!(sender: :doctor, body: REPLY)
           consultation.update!(last_activity_at: message.created_at)
         end

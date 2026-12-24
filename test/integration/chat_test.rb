@@ -23,6 +23,7 @@ class ChatTest < ActionDispatch::IntegrationTest
     post consultation_messages_path(consultation), params: { message: { body: "   " } }
     assert_response :unprocessable_entity
     assert_select "[role=alert]", text: "Message can't be blank"
+    assert_select ".field_with_errors", count: 0
     assert_select "ol li p", count: 2
   end
 
@@ -33,6 +34,53 @@ class ChatTest < ActionDispatch::IntegrationTest
 
     assert_select "ol script", count: 0
     assert_select "ol li:first-child p", text: "<script>alert(1)</script>"
+  end
+
+  test "I4: an ended consultation keeps its history and rejects new messages" do
+    open_chat_with doctors(:lina)
+    consultation = Consultation.last
+    post consultation_messages_path(consultation), params: { message: { body: "Hello doctor" } }
+
+    patch finish_consultation_path(consultation)
+    follow_redirect!
+    assert_select "[role=status]", text: "This consultation has ended."
+    assert_select "ol li p", count: 2
+    assert_select "form", count: 0
+
+    assert_no_difference "Message.count" do
+      post consultation_messages_path(consultation), params: { message: { body: "One more" } }
+    end
+    assert_response :unprocessable_entity
+    assert_select "[role=status]", text: "This consultation has ended."
+  end
+
+  test "I5: the same doctor resumes the active chat, or starts a new one after it ended" do
+    open_chat_with doctors(:lina)
+    first = Consultation.last
+
+    assert_no_difference("Consultation.count") { open_chat_with doctors(:lina) }
+    assert_equal consultation_path(first), path
+
+    patch finish_consultation_path(first)
+    assert_difference("Consultation.count", 1) { open_chat_with doctors(:lina) }
+
+    get consultation_path(first)
+    assert_response :success
+  end
+
+  test "I6: another browser cannot open, message, or finish the consultation" do
+    open_chat_with doctors(:lina)
+    consultation = Consultation.last
+
+    open_session do |other|
+      other.get consultation_path(consultation)
+      other.assert_response :not_found
+      other.post consultation_messages_path(consultation), params: { message: { body: "Hi" } }
+      other.assert_response :not_found
+      other.patch finish_consultation_path(consultation)
+      other.assert_response :not_found
+    end
+    assert_not consultation.reload.ended?
   end
 
   private

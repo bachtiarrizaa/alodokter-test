@@ -13,4 +13,11 @@ class ConsultationsController < ApplicationController
     @consultation = own_consultations.find(params[:id])
     @message = Message.new
   end
+
+  def finish
+    consultation = own_consultations.find(params[:id])
+    Consultations::Finish.call(consultation: consultation)
+
+    redirect_to consultation, status: :see_other
+  end
 end

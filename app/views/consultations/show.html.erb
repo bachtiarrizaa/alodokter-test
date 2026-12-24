@@ -10,6 +10,15 @@
         <h1 class="font-semibold text-gray-900"><%= doctor.name %></h1>
         <p class="text-sm text-gray-600"><%= doctor.specialty %></p>
       </div>
+      <div class="ml-auto">
+        <% if @consultation.ended? %>
+          <span class="rounded-full bg-gray-200 px-3 py-1 text-sm font-medium text-gray-700">Ended</span>
+        <% else %>
+          <%= button_to "End Consultation", finish_consultation_path(@consultation), method: :patch,
+                form: { data: { turbo_confirm: "End this consultation? You won't be able to send new messages." } },
+                class: "cursor-pointer rounded-lg border border-red-600 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50" %>
+        <% end %>
+      </div>
     </div>
   </header>
 
@@ -18,11 +27,19 @@
     <% if @consultation.messages.any? %>
       <ol class="space-y-4"><%= render @consultation.messages %></ol>
     <% else %>
-      <p class="my-auto text-center text-gray-600">Send a message to start the consultation.</p>
+      <p class="my-auto text-center text-gray-600"><%= @consultation.ended? ? "No messages were sent." : "Send a message to start the consultation." %></p>
     <% end %>
   </div>
 
   <footer class="border-t border-gray-200 p-4">
-    <%= render "messages/form", consultation: @consultation, message: @message %>
+    <% if @consultation.ended? %>
+      <div class="text-center">
+        <p role="status" class="text-gray-700">This consultation has ended.</p>
+        <%= link_to "Back to doctors", root_path, class: "mt-2 inline-block font-medium text-blue-700 hover:underline" %>
+      </div>
+    <% else %>
+      <%= render "messages/form", consultation: @consultation, message: @message %>
+      <p class="mt-2 text-xs text-gray-500">Ends after <%= Consultation::TIMEOUT.inspect %> without a new message.</p>
+    <% end %>
   </footer>
 </section>

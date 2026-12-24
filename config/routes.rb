@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   end
 
   resources :consultations, only: :show do
+    patch :finish, on: :member
     resources :messages, only: :create
   end
 end
