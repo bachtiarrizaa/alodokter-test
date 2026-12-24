@@ -9,6 +9,14 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  root "doctors#index"
+
+  resources :doctors, only: [] do
+    resources :consultations, only: :create
+  end
+
+  resources :consultations, only: :show do
+    patch :finish, on: :member
+    resources :messages, only: :create
+  end
 end

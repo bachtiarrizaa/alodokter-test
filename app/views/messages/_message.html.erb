@@ -1,0 +1,5 @@
+<li class="flex flex-col <%= message.from_user? ? "items-end" : "items-start" %>">
+  <span class="sr-only"><%= message.from_user? ? "You" : "Doctor" %>:</span>
+  <p class="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 <%= message.from_user? ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-900" %>"><%= message.body %></p>
+  <time datetime="<%= message.created_at.iso8601 %>" class="mt-1 text-xs text-gray-500"><%= message.created_at.strftime("%H:%M") %></time>
+</li>

@@ -1,0 +1,45 @@
+<% doctor = @consultation.doctor %>
+<% content_for :title, "Chat with #{doctor.name}" %>
+
+<section class="flex h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
+  <header class="border-b border-gray-200 p-4">
+    <%= link_to "← Doctors", root_path, class: "text-sm font-medium text-blue-700 hover:underline" %>
+    <div class="mt-2 flex items-center gap-3">
+      <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-800"><%= doctor.initials %></span>
+      <div>
+        <h1 class="font-semibold text-gray-900"><%= doctor.name %></h1>
+        <p class="text-sm text-gray-600"><%= doctor.specialty %></p>
+      </div>
+      <div class="ml-auto">
+        <% if @consultation.ended? %>
+          <span class="rounded-full bg-gray-200 px-3 py-1 text-sm font-medium text-gray-700">Ended</span>
+        <% else %>
+          <%= button_to "End Consultation", finish_consultation_path(@consultation), method: :patch,
+                form: { data: { turbo_confirm: "End this consultation? You won't be able to send new messages." } },
+                class: "cursor-pointer rounded-lg border border-red-600 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50" %>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <%# flex-col-reverse keeps the newest messages in view without JavaScript. %>
+  <div class="flex flex-1 flex-col-reverse overflow-y-auto p-4">
+    <% if @consultation.messages.any? %>
+      <ol class="space-y-4"><%= render @consultation.messages %></ol>
+    <% else %>
+      <p class="my-auto text-center text-gray-600"><%= @consultation.ended? ? "No messages were sent." : "Send a message to start the consultation." %></p>
+    <% end %>
+  </div>
+
+  <footer class="border-t border-gray-200 p-4">
+    <% if @consultation.ended? %>
+      <div class="text-center">
+        <p role="status" class="text-gray-700">This consultation has ended.</p>
+        <%= link_to "Back to doctors", root_path, class: "mt-2 inline-block font-medium text-blue-700 hover:underline" %>
+      </div>
+    <% else %>
+      <%= render "messages/form", consultation: @consultation, message: @message %>
+      <p class="mt-2 text-xs text-gray-500">Ends after <%= Consultation::TIMEOUT.inspect %> without a new message.</p>
+    <% end %>
+  </footer>
+</section>
